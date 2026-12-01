@@ -1,0 +1,8 @@
+{
+  "name": "Festive Token Store — Winter 2026 Tracker",
+  "description": "Broadcast calendar, Twitch Drops token tracker, reward planner, and push reminder center for the World of Tanks Festive Token Store Winter 2026 campaign.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
