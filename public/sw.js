@@ -1,6 +1,6 @@
-/* Service Worker for Festive Token Store Winter 2026 Push Notifications */
+/* Service Worker for Festive Token Store Winter 2026 Push Notifications (GitHub Pages subpath-safe) */
 
-self.addEventListener('install', (event) => {
+self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
@@ -9,11 +9,14 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('push', (event) => {
+  const scopeUrl = self.registration.scope || './';
+  const iconUrl = new URL('favicon.svg', scopeUrl).href;
+
   let payload = {
     title: 'Festive Token Store 2026',
     body: 'A new Twitch Drops period is now live!',
     tag: 'festive-drop-alert',
-    url: '/',
+    url: scopeUrl,
   };
 
   if (event.data) {
@@ -28,17 +31,20 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
+      icon: iconUrl,
+      badge: iconUrl,
       tag: payload.tag,
       renotify: true,
       requireInteraction: false,
-      data: { url: payload.url || '/' },
+      data: { url: payload.url || scopeUrl },
     })
   );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || '/';
+  const scopeUrl = self.registration.scope || './';
+  const targetUrl = (event.notification.data && event.notification.data.url) || scopeUrl;
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {

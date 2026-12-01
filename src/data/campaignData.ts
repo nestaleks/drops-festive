@@ -1,4 +1,9 @@
 import { DropPeriod, StoreReward } from '../types';
+import heroTankImg from '../assets/images/hero_winter_tank_1796049432810.jpg';
+import nightfrostStyleImg from '../assets/images/reward_nightfrost_style_1796049433618.jpg';
+import premiumTankImg from '../assets/images/reward_premium_tank_1796049436506.jpg';
+import winterCommanderImg from '../assets/images/reward_winter_commander_1796049435239.jpg';
+import supplyCrateImg from '../assets/images/reward_supply_crate_1796049436145.jpg';
 
 export const EVENT_STORE_OPEN_ISO = '2026-11-30T09:00:00Z';
 export const EVENT_STORE_CLOSE_ISO = '2027-01-18T09:00:00Z';
@@ -7,11 +12,11 @@ export const OFFICIAL_NEWS_URL =
 export const TWITCH_WOT_DIRECTORY_URL = 'https://www.twitch.tv/directory/category/world-of-tanks';
 
 export const ASSETS = {
-  heroTank: '/src/assets/images/hero_winter_tank_1796049432810.jpg',
-  nightfrostStyle: '/src/assets/images/reward_nightfrost_style_1796049433618.jpg',
-  premiumTank: '/src/assets/images/reward_premium_tank_1796049436506.jpg',
-  winterCommander: '/src/assets/images/reward_winter_commander_1796049435239.jpg',
-  supplyCrate: '/src/assets/images/reward_supply_crate_1796049436145.jpg',
+  heroTank: heroTankImg,
+  nightfrostStyle: nightfrostStyleImg,
+  premiumTank: premiumTankImg,
+  winterCommander: winterCommanderImg,
+  supplyCrate: supplyCrateImg,
 } as const;
 
 function makeStandardMilestones(prefix: string): DropPeriod['milestones'] {

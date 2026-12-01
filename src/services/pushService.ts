@@ -17,7 +17,9 @@ export async function registerPushServiceWorker(): Promise<ServiceWorkerRegistra
     return null;
   }
   try {
-    swRegistration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    const baseHref = new URL('./', window.location.href).href;
+    const swUrl = new URL('sw.js', baseHref).href;
+    swRegistration = await navigator.serviceWorker.register(swUrl, { scope: baseHref });
     return swRegistration;
   } catch {
     return null;
@@ -49,11 +51,15 @@ export async function dispatchSystemPush(
     return 'in-app';
   }
 
+  const iconUrl = new URL('favicon.svg', new URL('./', window.location.href)).href;
+
   try {
     const reg = swRegistration || (await registerPushServiceWorker());
     if (reg && 'showNotification' in reg) {
       await reg.showNotification(title, {
         body,
+        icon: iconUrl,
+        badge: iconUrl,
         tag: tag || `festive-drop-${Date.now()}`,
         silent: false,
         data: { url: window.location.href },
@@ -62,6 +68,7 @@ export async function dispatchSystemPush(
     }
     new Notification(title, {
       body,
+      icon: iconUrl,
       tag: tag || `festive-drop-${Date.now()}`,
     });
     return 'push';
