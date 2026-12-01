@@ -4,7 +4,7 @@ export type SnowIntensity = 'off' | 'gentle' | 'blizzard';
 
 export type TimezoneOption = 'local' | 'UTC' | 'Europe/Berlin' | 'Europe/Kyiv' | 'Europe/Moscow';
 
-export type PeriodKind = 'weekday' | 'weekend' | 'mission';
+export type PeriodKind = 'campaign' | 'mission' | 'custom';
 
 export type PeriodStatus = 'live' | 'upcoming' | 'ended';
 
@@ -20,14 +20,21 @@ export interface LocalizedText {
 
 export interface DropMilestone {
   id: string;
+  /** Required watch time in minutes; 0 for the in-game mission. */
   watchMinutes: number;
+  /** Festive Tokens granted by this drop (0 for item-only drops). */
   tokens: number;
-  bonusItem?: LocalizedText;
+  /** Non-token reward, e.g. pre-battle directives. */
+  item?: LocalizedText;
+  icon?: string;
+  /** Additional drop available only in extended campaigns (#11, #13). */
+  isBonus?: boolean;
 }
 
 export interface DropPeriod {
   id: string;
-  week: number;
+  /** Official campaign number (#1–#16) shown on the calendar. */
+  number?: number;
   kind: PeriodKind;
   title: LocalizedText;
   description: LocalizedText;
@@ -45,10 +52,12 @@ export interface StoreReward {
   category: RewardCategory;
   name: LocalizedText;
   subtitle: LocalizedText;
-  description: LocalizedText;
+  restrictions: LocalizedText;
   cost: number;
-  maxPurchases: number;
+  /** null = no purchase limit. */
+  maxPurchases: number | null;
   image: string;
+  tier?: string;
   highlight?: boolean;
 }
 

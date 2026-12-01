@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Bookmark, Check, Minus, Plus, Shield } from 'lucide-react';
-import { STORE_REWARDS } from '../data/campaignData';
+import { isRewardLimitReached, STORE_REWARDS } from '../data/campaignData';
 import { Translations } from '../i18n/translations';
 import { Lang, RewardCategory } from '../types';
 
@@ -10,6 +10,7 @@ interface RewardsViewProps {
   t: Translations;
   lang: Lang;
   availableTokens: number;
+  remainingEarnableTokens: number;
   redeemedRewards: Record<string, number>;
   wishlistRewardIds: string[];
   onToggleWishlist: (rewardId: string) => void;
@@ -21,6 +22,7 @@ export function RewardsView({
   t,
   lang,
   availableTokens,
+  remainingEarnableTokens,
   redeemedRewards,
   wishlistRewardIds,
   onToggleWishlist,
@@ -36,7 +38,7 @@ export function RewardsView({
     return STORE_REWARDS.reduce((sum, reward) => {
       if (!wishlistSet.has(reward.id)) return sum;
       const bought = redeemedRewards[reward.id] || 0;
-      return bought >= reward.maxPurchases ? sum : sum + reward.cost;
+      return isRewardLimitReached(reward, bought) ? sum : sum + reward.cost;
     }, 0);
   }, [wishlistSet, redeemedRewards]);
 
@@ -46,7 +48,6 @@ export function RewardsView({
   );
 
   const shortfall = Math.max(0, wishlistTotalCost - availableTokens);
-  const periodsNeeded = shortfall > 0 ? Math.ceil(shortfall / 10) : 0;
 
   const filteredRewards = useMemo(() => {
     return STORE_REWARDS.filter((reward) => {
@@ -116,7 +117,7 @@ export function RewardsView({
               {wishlistTotalCost > 0
                 ? shortfall === 0
                   ? t.rewards.summary.forecastReady
-                  : `${t.rewards.summary.forecastNeedMore} ~${periodsNeeded}`
+                  : `${t.rewards.summary.forecastNeedMore} +${remainingEarnableTokens}`
                 : ''}
             </span>
           </div>
@@ -165,7 +166,7 @@ export function RewardsView({
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {filteredRewards.map((reward) => {
             const bought = redeemedRewards[reward.id] || 0;
-            const limitReached = bought >= reward.maxPurchases;
+            const limitReached = isRewardLimitReached(reward, bought);
             const canAfford = availableTokens >= reward.cost;
             const inWishlist = wishlistSet.has(reward.id);
             const pctToAfford = Math.min(100, Math.round((availableTokens / reward.cost) * 100));
@@ -183,14 +184,14 @@ export function RewardsView({
                 }`}
               >
                 {/* Artwork Header with Scrim & Fallback */}
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#09111f]">
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[radial-gradient(ellipse_at_center,#1a2a44_0%,#09111f_75%)]">
                   {!imageFailed ? (
                     <img
                       src={reward.image}
                       alt={reward.name[lang]}
                       referrerPolicy="no-referrer"
                       onError={() => setBrokenImages((prev) => ({ ...prev, [reward.id]: true }))}
-                      className="h-full w-full object-cover object-center transition-transform duration-300 hover:scale-[1.03]"
+                      className="h-full w-full object-contain object-center transition-transform duration-300 hover:scale-[1.03]"
                     />
                   ) : (
                     <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#13223b] to-[#080f1c] p-6 text-center">
@@ -198,7 +199,13 @@ export function RewardsView({
                       <span className="mt-2 text-xs text-slate-400">{reward.name[lang]}</span>
                     </div>
                   )}
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0e1728] via-transparent to-black/30" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0e1728] via-transparent to-transparent" />
+
+                  {reward.tier && (
+                    <div className="absolute left-3 top-3 rounded-md border border-amber-300/40 bg-black/60 px-2 py-1 font-display text-xs font-semibold tracking-wider text-amber-200 backdrop-blur-md">
+                      {t.rewards.tierLabel} {reward.tier}
+                    </div>
+                  )}
 
                   <div className="absolute right-3 top-3">
                     <button
@@ -223,14 +230,15 @@ export function RewardsView({
                     <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
                       <span>{t.rewards.categories[reward.category]}</span>
                       <span className="font-mono-tabular">
-                        {t.rewards.limitLabel}: {bought}/{reward.maxPurchases}
+                        {t.rewards.limitLabel}: {bought}/{reward.maxPurchases ?? '∞'}
                       </span>
                     </div>
 
                     <h3 className="mt-2 text-base font-semibold text-white">{reward.name[lang]}</h3>
                     <div className="mt-0.5 text-xs text-cyan-300/85">{reward.subtitle[lang]}</div>
                     <p className="mt-2.5 text-xs leading-relaxed text-slate-400">
-                      {reward.description[lang]}
+                      <span className="text-slate-500">{t.rewards.restrictionsLabel}: </span>
+                      {reward.restrictions[lang]}
                     </p>
                   </div>
 

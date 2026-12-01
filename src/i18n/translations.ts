@@ -32,13 +32,18 @@ export interface Translations {
   calendar: {
     sectionTitle: string;
     sectionSubtitle: string;
-    filters: {
-      all: string;
-      live: string;
-      upcoming: string;
-      claimed: string;
-      unclaimed: string;
-    };
+    clickHint: string;
+    legendLive: string;
+    legendClaimed: string;
+    weekTotal: string;
+    campaignTotal: string;
+    splitDaysHint: string;
+    claimHint: string;
+    claimDeadline: string;
+    dropAfter: string;
+    bonusDropAfter: string;
+    startsIn: string;
+    close: string;
     addCustomPeriod: string;
     exportIcs: string;
     status: {
@@ -47,11 +52,10 @@ export interface Translations {
       ended: string;
     };
     kind: {
-      weekday: string;
-      weekend: string;
+      campaign: string;
       mission: string;
+      custom: string;
     };
-    weekLabel: string;
     tokensUnit: string;
     markAllClaimed: string;
     unmarkAll: string;
@@ -59,12 +63,9 @@ export interface Translations {
     partialClaimed: string;
     reminderOn: string;
     reminderMuted: string;
-    watchTime: string;
     combatMission: string;
     openStream: string;
     deleteCustom: string;
-    emptyFilter: string;
-    resetFilter: string;
     customModal: {
       title: string;
       nameLabel: string;
@@ -101,6 +102,9 @@ export interface Translations {
     };
     costLabel: string;
     limitLabel: string;
+    unlimited: string;
+    restrictionsLabel: string;
+    tierLabel: string;
     redeemedLabel: string;
     addToWishlist: string;
     inWishlist: string;
@@ -209,7 +213,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       eventLabel: 'World of Tanks · Магазин праздничных жетонов · Зима 2026',
       title: 'Календарь трансляций и трекер жетонов',
       subtitle:
-        'Отмечайте полученные периоды Twitch Drops, получайте push-напоминания о старте новых волн и планируйте обмен наград в «Поставках из тыла».',
+        'Отмечайте полученные Drops в каждой кампании, получайте push-напоминания о старте новых кампаний и планируйте обмен наград в «Поставках из тыла».',
       storeWindowLabel: 'Магазин открыт: 30 нояб. 2026 — 18 янв. 2027',
       activeNow: 'Идёт сейчас',
       nextStartsIn: 'Следующий период через',
@@ -228,42 +232,45 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       inGamePath: 'В игре: Ангар → Склад → Поставки из тыла',
     },
     calendar: {
-      sectionTitle: 'Расписание периодов трансляций',
+      sectionTitle: 'Расписание кампаний Twitch Drops',
       sectionSubtitle:
-        '6 недель Twitch Drops (до 120 жетонов) + особая боевая задача (+5 жетонов). Кликайте этапы просмотра или отмечайте весь период сразу.',
-      filters: {
-        all: 'Все периоды',
-        live: 'Активные',
-        upcoming: 'Предстоящие',
-        claimed: 'Полученные',
-        unclaimed: 'Не отмеченные',
-      },
+        '16 кампаний за шесть недель — до 120 праздничных жетонов и предбоевые инструкции, плюс боевая задача на 5 жетонов (28 дек. – 4 янв.).',
+      clickHint: 'Нажмите на период кампании, чтобы увидеть Drops, время просмотра и отметить полученное.',
+      legendLive: 'Активная кампания',
+      legendClaimed: 'Получено',
+      weekTotal: 'Итог за неделю',
+      campaignTotal: 'Всего за кампанию',
+      splitDaysHint:
+        'Разделённые дни обозначают смену кампании (в 18:00 UTC+2). Итог недели учитывает каждую кампанию на неделе её начала.',
+      claimHint: 'Отмечайте Drops, которые вы уже забрали на Twitch.',
+      claimDeadline:
+        'Заберите заработанные Drops на Twitch, затем войдите в привязанный аккаунт World of Tanks. Крайний срок — 18 янв. 11:00 (UTC+2), в это же время закроется Магазин.',
+      dropAfter: 'За {min} минут просмотра',
+      bonusDropAfter: 'Дополнительная награда Drops за {min} минут просмотра',
+      startsIn: 'Начало через',
+      close: 'Закрыть',
       addCustomPeriod: 'Добавить период',
       exportIcs: 'Экспорт в .ICS',
       status: {
-        live: 'В эфире',
+        live: 'Идёт сейчас',
         upcoming: 'Скоро',
-        ended: 'Завершён',
+        ended: 'Кампания завершена',
       },
       kind: {
-        weekday: 'Будни',
-        weekend: 'Выходные',
+        campaign: 'Кампания Drops',
         mission: 'Боевая задача',
+        custom: 'Свой период',
       },
-      weekLabel: 'Неделя',
       tokensUnit: 'жет.',
-      markAllClaimed: 'Отметить весь период',
+      markAllClaimed: 'Отметить всё',
       unmarkAll: 'Снять отметки',
       fullyClaimed: 'Получено полностью',
       partialClaimed: 'Частично получено',
       reminderOn: 'Напоминание вкл.',
       reminderMuted: 'Напоминание откл.',
-      watchTime: 'мин просмотра',
-      combatMission: 'Боевая задача в игре',
+      combatMission: 'За выполнение боевой задачи',
       openStream: 'Смотреть на Twitch',
       deleteCustom: 'Удалить',
-      emptyFilter: 'По выбранному фильтру периодов нет.',
-      resetFilter: 'Показать все периоды',
       customModal: {
         title: 'Добавить дополнительный период трансляций',
         nameLabel: 'Название периода',
@@ -297,10 +304,13 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
         redeemedCount: 'Выкуплено предметов',
         forecastPrefix: 'Прогноз:',
         forecastReady: 'Все цели уже доступны к обмену',
-        forecastNeedMore: 'Нужно закрыть ещё периодов:',
+        forecastNeedMore: 'Ещё можно заработать:',
       },
       costLabel: 'Стоимость',
       limitLabel: 'Лимит',
+      unlimited: 'без ограничений',
+      restrictionsLabel: 'Ограничения',
+      tierLabel: 'Уровень',
       redeemedLabel: 'Получено',
       addToWishlist: 'В цели',
       inWishlist: 'В целях',
@@ -351,7 +361,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       channelPush: 'Системный Push',
       channelInApp: 'Внутри приложения',
       testAlertTitle: 'Новый период Festive Token Store!',
-      testAlertBody: 'Трансляции Twitch Drops активны — заберите до 10 праздничных жетонов.',
+      testAlertBody: 'Трансляции с Twitch Drops активны — смотрите стримы и собирайте праздничные жетоны.',
       periodStartTitle: 'Начался новый период трансляций!',
       periodStartBody: 'Доступно до {tokens} жетонов. Запускайте стрим с Twitch Drops.',
       periodSoonTitle: 'Скоро старт нового периода Drops',
@@ -412,7 +422,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       eventLabel: 'World of Tanks · Святковий магазин жетонів · Зима 2026',
       title: 'Календар трансляцій і трекер жетонів',
       subtitle:
-        'Відмічайте отримані періоди Twitch Drops, отримуйте push-нагадування про старт нових хвиль і плануйте обмін нагород у «Постачанні з тилу».',
+        'Позначайте отримані Drops у кожній кампанії, отримуйте push-нагадування про старт нових кампаній і плануйте обмін нагород у «Поставках з тилу».',
       storeWindowLabel: 'Магазин відкритий: 30 лист. 2026 — 18 січ. 2027',
       activeNow: 'Триває зараз',
       nextStartsIn: 'Наступний період через',
@@ -428,45 +438,48 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       ofMax: 'із',
       periodsCompleted: 'Періодів закрито',
       wishlistProgress: 'Ціль списку бажань',
-      inGamePath: 'У грі: Ангар → Склад → Постачання з тилу',
+      inGamePath: 'У грі: Гараж → Склад → Поставки з тилу',
     },
     calendar: {
-      sectionTitle: 'Розклад періодів трансляцій',
+      sectionTitle: 'Розклад кампанії Twitch Drops',
       sectionSubtitle:
-        '6 тижнів Twitch Drops (до 120 жетонів) + особливе бойове завдання (+5 жетонів). Позначайте етапи перегляду або весь період одразу.',
-      filters: {
-        all: 'Усі періоди',
-        live: 'Активні',
-        upcoming: 'Майбутні',
-        claimed: 'Отримані',
-        unclaimed: 'Не відмічені',
-      },
+        '16 кампаній за шість тижнів — до 120 святкових жетонів і передбойові настанови, а також бойове завдання на 5 жетонів (28 груд. – 4 січ.).',
+      clickHint: 'Натисніть період кампанії, щоб побачити Drops, час перегляду та позначити отримане.',
+      legendLive: 'Активна кампанія',
+      legendClaimed: 'Отримано',
+      weekTotal: 'Тижневий підсумок',
+      campaignTotal: 'Усього за цю кампанію',
+      splitDaysHint:
+        'Поділені дні позначають зміну кампанії (о 18:00 UTC+2). Тижневий підсумок враховує кожну кампанію в тижні її початку.',
+      claimHint: 'Позначайте Drops, які ви вже забрали на Twitch.',
+      claimDeadline:
+        'Заберіть зароблені Drops на Twitch, а тоді увійдіть у прив\'язаний акаунт World of Tanks. Кінцевий термін — 18 січ. о 11:00 (UTC+2), тоді ж закриється Магазин.',
+      dropAfter: 'Drop за {min} хвилин перегляду',
+      bonusDropAfter: 'Додатковий Drop за {min} хвилин перегляду',
+      startsIn: 'Початок через',
+      close: 'Закрити',
       addCustomPeriod: 'Додати період',
       exportIcs: 'Експорт у .ICS',
       status: {
-        live: 'В ефірі',
-        upcoming: 'Незабаром',
-        ended: 'Завершено',
+        live: 'Наразі триває',
+        upcoming: 'Очікується',
+        ended: 'Кампанію завершено',
       },
       kind: {
-        weekday: 'Будні',
-        weekend: 'Вихідні',
+        campaign: 'Кампанія Drops',
         mission: 'Бойове завдання',
+        custom: 'Власний період',
       },
-      weekLabel: 'Тиждень',
       tokensUnit: 'жет.',
-      markAllClaimed: 'Позначити весь період',
+      markAllClaimed: 'Позначити все',
       unmarkAll: 'Зняти позначки',
       fullyClaimed: 'Отримано повністю',
       partialClaimed: 'Частково отримано',
       reminderOn: 'Нагадування увімк.',
       reminderMuted: 'Нагадування вимк.',
-      watchTime: 'хв перегляду',
-      combatMission: 'Бойове завдання у грі',
+      combatMission: 'За виконання бойового завдання',
       openStream: 'Дивитись на Twitch',
       deleteCustom: 'Видалити',
-      emptyFilter: 'За обраним фільтром періодів немає.',
-      resetFilter: 'Показати всі періоди',
       customModal: {
         title: 'Додати додатковий період трансляцій',
         nameLabel: 'Назва періоду',
@@ -483,7 +496,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       sectionTitle: 'Магазин нагород і планувальник',
       sectionSubtitle:
         'Додавайте бажані предмети до списку цілей, відмічайте вже отримані нагороди та контролюйте точний баланс жетонів.',
-      inGameNote: 'Обмін у грі доступний до 18 січня 2027, 09:00 UTC (Склад → Постачання з тилу)',
+      inGameNote: 'Обмін у грі доступний до 18 січня 2027, 09:00 UTC (Склад → Поставки з тилу)',
       categories: {
         all: 'Усі нагороди',
         vehicles: 'Техніка',
@@ -500,10 +513,13 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
         redeemedCount: 'Викуплено предметів',
         forecastPrefix: 'Прогноз:',
         forecastReady: 'Усі цілі вже доступні до обміну',
-        forecastNeedMore: 'Потрібно закрити ще періодів:',
+        forecastNeedMore: 'Ще можна заробити:',
       },
       costLabel: 'Вартість',
       limitLabel: 'Ліміт',
+      unlimited: 'без обмежень',
+      restrictionsLabel: 'Обмеження',
+      tierLabel: 'Рівень',
       redeemedLabel: 'Отримано',
       addToWishlist: 'До цілей',
       inWishlist: 'У цілях',
@@ -554,7 +570,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       channelPush: 'Системний Push',
       channelInApp: 'У застосунку',
       testAlertTitle: 'Новий період Festive Token Store!',
-      testAlertBody: 'Трансляції Twitch Drops активні — заберіть до 10 святкових жетонів.',
+      testAlertBody: 'Трансляції з Twitch Drops активні — дивіться стріми та збирайте святкові жетони.',
       periodStartTitle: 'Розпочався новий період трансляцій!',
       periodStartBody: 'Доступно до {tokens} жетонів. Запускайте стрім із Twitch Drops.',
       periodSoonTitle: 'Незабаром старт нового періоду Drops',
@@ -615,7 +631,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       eventLabel: 'World of Tanks · Festive Token Store · Winter 2026',
       title: 'Broadcast Calendar & Token Tracker',
       subtitle:
-        'Check off claimed Twitch Drops periods, trigger push reminders when new waves open, and plan every reward in Supplies from the Rear.',
+        'Check off claimed Drops in every campaign, get push reminders when new campaigns open, and plan every reward in Supplies from the Rear.',
       storeWindowLabel: 'Store Open: Nov 30, 2026 — Jan 18, 2027',
       activeNow: 'Live Now',
       nextStartsIn: 'Next period starts in',
@@ -634,42 +650,45 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       inGamePath: 'In-game: Garage → Depot → Supplies from the Rear',
     },
     calendar: {
-      sectionTitle: 'Broadcast Period Schedule',
+      sectionTitle: 'Twitch Drops Campaign Schedule',
       sectionSubtitle:
-        '6 weeks of Twitch Drops (up to 120 tokens) plus the Catch-Up Combat Mission (+5 tokens). Toggle individual watch steps or mark an entire period.',
-      filters: {
-        all: 'All Periods',
-        live: 'Live',
-        upcoming: 'Upcoming',
-        claimed: 'Claimed',
-        unclaimed: 'Unclaimed',
-      },
+        '16 campaigns over six weeks — up to 120 Festive Tokens plus directives, and a 5-token mission (Dec 28 – Jan 4).',
+      clickHint: 'Click a campaign period to see its Drops, required watch time, and to check off what you claimed.',
+      legendLive: 'Live campaign',
+      legendClaimed: 'Claimed',
+      weekTotal: 'Weekly total',
+      campaignTotal: 'Total for this campaign',
+      splitDaysHint:
+        'Split days mark a change of campaign (at 18:00 UTC+2). Weekly totals count each campaign in the week it starts.',
+      claimHint: 'Check off the Drops you have already claimed on Twitch.',
+      claimDeadline:
+        'Claim your earned Drops on Twitch, then log in to your linked World of Tanks account. Deadline: Jan 18 at 11:00 (UTC+2) — the Store closes at the same time.',
+      dropAfter: 'Drop after {min} minutes',
+      bonusDropAfter: 'Additional Drop after {min} minutes',
+      startsIn: 'Starts in',
+      close: 'Close',
       addCustomPeriod: 'Add Period',
       exportIcs: 'Export .ICS',
       status: {
-        live: 'Live Now',
+        live: 'Live now',
         upcoming: 'Upcoming',
-        ended: 'Ended',
+        ended: 'Campaign ended',
       },
       kind: {
-        weekday: 'Weekday',
-        weekend: 'Weekend',
-        mission: 'Combat Mission',
+        campaign: 'Drops campaign',
+        mission: 'Combat mission',
+        custom: 'Custom period',
       },
-      weekLabel: 'Week',
       tokensUnit: 'tok.',
-      markAllClaimed: 'Mark Period Claimed',
-      unmarkAll: 'Clear Period',
+      markAllClaimed: 'Mark All',
+      unmarkAll: 'Clear',
       fullyClaimed: 'Fully Claimed',
       partialClaimed: 'Partially Claimed',
       reminderOn: 'Alert On',
       reminderMuted: 'Alert Muted',
-      watchTime: 'min watched',
-      combatMission: 'In-game Combat Mission',
+      combatMission: 'For completing the mission',
       openStream: 'Watch on Twitch',
       deleteCustom: 'Remove',
-      emptyFilter: 'No broadcast periods match the selected filter.',
-      resetFilter: 'Show All Periods',
       customModal: {
         title: 'Add Custom Broadcast Period',
         nameLabel: 'Period Title',
@@ -703,10 +722,13 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
         redeemedCount: 'Items Redeemed',
         forecastPrefix: 'Forecast:',
         forecastReady: 'You can redeem every item on your wishlist now',
-        forecastNeedMore: 'Remaining periods needed:',
+        forecastNeedMore: 'Still earnable:',
       },
       costLabel: 'Cost',
       limitLabel: 'Limit',
+      unlimited: 'unlimited',
+      restrictionsLabel: 'Restrictions',
+      tierLabel: 'Tier',
       redeemedLabel: 'Redeemed',
       addToWishlist: 'Add to Goals',
       inWishlist: 'In Goals',
@@ -757,7 +779,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       channelPush: 'System Push',
       channelInApp: 'In-App Banner',
       testAlertTitle: 'New Festive Token Store Period Live!',
-      testAlertBody: 'Twitch Drops streams are active — claim up to 10 Festive Tokens now.',
+      testAlertBody: 'Drops-enabled streams are live — tune in and collect Festive Tokens.',
       periodStartTitle: 'New Broadcast Period Started!',
       periodStartBody: 'Up to {tokens} tokens are now live. Tune into a Drops-enabled stream.',
       periodSoonTitle: 'Upcoming Drops Period Soon',

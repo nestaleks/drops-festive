@@ -1,524 +1,408 @@
-import { DropPeriod, StoreReward } from '../types';
+import { DropMilestone, DropPeriod, LocalizedText, StoreReward } from '../types';
 import heroTankImg from '../assets/images/hero_winter_tank_1796049432810.jpg';
-import nightfrostStyleImg from '../assets/images/reward_nightfrost_style_1796049433618.jpg';
-import premiumTankImg from '../assets/images/reward_premium_tank_1796049436506.jpg';
-import winterCommanderImg from '../assets/images/reward_winter_commander_1796049435239.jpg';
-import supplyCrateImg from '../assets/images/reward_supply_crate_1796049436145.jpg';
 
+// Source of truth: https://worldoftanks.eu/ru/news/live-streams/festive-token-store-winter-2026/
+// Store: 30 Nov 11:00 – 18 Jan 11:00 (UTC+2). Drops campaigns switch daily at 18:00 (UTC+2).
 export const EVENT_STORE_OPEN_ISO = '2026-11-30T09:00:00Z';
 export const EVENT_STORE_CLOSE_ISO = '2027-01-18T09:00:00Z';
 export const OFFICIAL_NEWS_URL =
   'https://worldoftanks.eu/ru/news/live-streams/festive-token-store-winter-2026/';
 export const TWITCH_WOT_DIRECTORY_URL = 'https://www.twitch.tv/directory/category/world-of-tanks';
 
+/** Maximum Festive Tokens from Twitch Drops (missions excluded). */
+export const DROPS_MAX_TOKENS = 120;
+
+const CDN = 'https://eu-wotp.wgcdn.co/dcont/fb/image/';
+
 export const ASSETS = {
   heroTank: heroTankImg,
-  nightfrostStyle: nightfrostStyleImg,
-  premiumTank: premiumTankImg,
-  winterCommander: winterCommanderImg,
-  supplyCrate: supplyCrateImg,
+  festiveToken: `${CDN}festive_token_500x500.png`,
 } as const;
 
-function makeStandardMilestones(prefix: string): DropPeriod['milestones'] {
-  return [
-    {
-      id: `${prefix}-m1`,
-      watchMinutes: 60,
-      tokens: 2,
-      bonusItem: {
-        ru: '1× Предбоевая инструкция',
-        uk: '1× Передбойова інструкція',
-        en: '1× Pre-Battle Directive',
-      },
+type DirectiveKey = 'steadyHand' | 'shellOrganizer' | 'firefighter';
+
+const DIRECTIVES: Record<DirectiveKey, { item: LocalizedText; icon: string }> = {
+  steadyHand: {
+    item: {
+      ru: '5 предбоевых инструкций «Без резких движений»',
+      uk: '5 передбойових настанов «Без різких рухів»',
+      en: '5 directives: Steady Hand',
     },
-    {
-      id: `${prefix}-m2`,
-      watchMinutes: 120,
-      tokens: 3,
-      bonusItem: {
-        ru: '2× Предбоевые инструкции',
-        uk: '2× Передбойові інструкції',
-        en: '2× Pre-Battle Directives',
-      },
+    icon: `${CDN}crew_directives_icon_steady_hand.png`,
+  },
+  shellOrganizer: {
+    item: {
+      ru: '5 предбоевых инструкций «Разложить снаряды»',
+      uk: '5 передбойових настанов «Розкладання снарядів»',
+      en: '5 directives: Shell Organizer',
     },
-    {
-      id: `${prefix}-m3`,
-      watchMinutes: 180,
-      tokens: 5,
-      bonusItem: {
-        ru: 'Праздничный контейнер снабжения',
-        uk: 'Святковий контейнер постачання',
-        en: 'Festive Supply Drop',
-      },
+    icon: `${CDN}shell_organizer_600x450.png`,
+  },
+  firefighter: {
+    item: {
+      ru: '5 предбоевых инструкций «Искусство сбивать пламя»',
+      uk: '5 передбойових настанов «Мистецтво вогнеборця»',
+      en: '5 directives: Experienced Firefighter',
     },
-  ];
+    icon: `${CDN}experienced_firefighter_600x450.png`,
+  },
+};
+
+const DIRECTIVE_CYCLE: DirectiveKey[] = ['steadyHand', 'shellOrganizer', 'firefighter'];
+
+interface CampaignSpec {
+  start: string;
+  end: string;
+  tokens: number;
+  bonusTokens?: number;
 }
 
-export const DEFAULT_PERIODS: DropPeriod[] = [
-  {
-    id: 'w1-weekday',
-    week: 1,
-    kind: 'weekday',
-    title: {
-      ru: 'Неделя 1 · Будние трансляции',
-      uk: 'Тиждень 1 · Будні трансляції',
-      en: 'Week 1 · Weekday Drops',
-    },
-    description: {
-      ru: 'Стартовый период Festive Token Store Winter 2026. Смотрите любые трансляции с активными Twitch Drops.',
-      uk: 'Стартовий період Festive Token Store Winter 2026. Дивіться будь-які трансляції з активними Twitch Drops.',
-      en: 'Opening period of the Festive Token Store Winter 2026. Watch any Drops-enabled World of Tanks streams.',
-    },
-    startIso: '2026-11-30T09:00:00Z',
-    endIso: '2026-12-04T09:00:00Z',
-    milestones: makeStandardMilestones('w1-wd'),
-    streamUrl: TWITCH_WOT_DIRECTORY_URL,
-  },
-  {
-    id: 'w1-weekend',
-    week: 1,
-    kind: 'weekend',
-    title: {
-      ru: 'Неделя 1 · Выходные трансляции',
-      uk: 'Тиждень 1 · Вихідні трансляції',
-      en: 'Week 1 · Weekend Drops',
-    },
-    description: {
-      ru: 'Первые праздничные выходные Holiday Ops. Соберите ещё 10 жетонов за просмотр стримов до утра понедельника.',
-      uk: 'Перші святкові вихідні Holiday Ops. Зберіть ще 10 жетонів за перегляд стрімів до ранку понеділка.',
-      en: 'First Holiday Ops weekend wave. Collect 10 additional tokens from participating streams before Monday morning.',
-    },
-    startIso: '2026-12-04T09:00:00Z',
-    endIso: '2026-12-07T09:00:00Z',
-    milestones: makeStandardMilestones('w1-we'),
-    streamUrl: TWITCH_WOT_DIRECTORY_URL,
-  },
-  {
-    id: 'w2-weekday',
-    week: 2,
-    kind: 'weekday',
-    title: {
-      ru: 'Неделя 2 · Будние трансляции',
-      uk: 'Тиждень 2 · Будні трансляції',
-      en: 'Week 2 · Weekday Drops',
-    },
-    description: {
-      ru: 'Вторая неделя зимнего марафона Twitch Drops. Обязательно заберите награды в инвентаре Twitch.',
-      uk: 'Другий тиждень зимового марафону Twitch Drops. Обовʼязково заберіть нагороди в інвентарі Twitch.',
-      en: 'Second week of the Winter Twitch Drops campaign. Remember to claim each drop in your Twitch Inventory.',
-    },
-    startIso: '2026-12-07T09:00:00Z',
-    endIso: '2026-12-11T09:00:00Z',
-    milestones: makeStandardMilestones('w2-wd'),
-    streamUrl: TWITCH_WOT_DIRECTORY_URL,
-  },
-  {
-    id: 'w2-weekend',
-    week: 2,
-    kind: 'weekend',
-    title: {
-      ru: 'Неделя 2 · Выходные трансляции',
-      uk: 'Тиждень 2 · Вихідні трансляції',
-      en: 'Week 2 · Weekend Drops',
-    },
-    description: {
-      ru: 'Выходная серия Drops — после завершения этого периода суммарно доступно уже 40 жетонов.',
-      uk: 'Вихідна серія Drops — після завершення цього періоду сумарно доступно вже 40 жетонів.',
-      en: 'Weekend Drops batch — reaching this milestone puts up to 40 cumulative tokens in your vault.',
-    },
-    startIso: '2026-12-11T09:00:00Z',
-    endIso: '2026-12-14T09:00:00Z',
-    milestones: makeStandardMilestones('w2-we'),
-    streamUrl: TWITCH_WOT_DIRECTORY_URL,
-  },
-  {
-    id: 'w3-weekday',
-    week: 3,
-    kind: 'weekday',
-    title: {
-      ru: 'Неделя 3 · Будние трансляции',
-      uk: 'Тиждень 3 · Будні трансляції',
-      en: 'Week 3 · Weekday Drops',
-    },
-    description: {
-      ru: 'Экватор кампании: стабильный набор из 10 праздничных жетонов и предбоевых инструкций.',
-      uk: 'Екватор кампанії: стабільний набір із 10 святкових жетонів і передбойових інструкцій.',
-      en: 'Mid-campaign stride: collect another 10 Festive Tokens and pre-battle directives across weekday streams.',
-    },
-    startIso: '2026-12-14T09:00:00Z',
-    endIso: '2026-12-18T09:00:00Z',
-    milestones: makeStandardMilestones('w3-wd'),
-    streamUrl: TWITCH_WOT_DIRECTORY_URL,
-  },
-  {
-    id: 'w3-weekend',
-    week: 3,
-    kind: 'weekend',
-    title: {
-      ru: 'Неделя 3 · Выходные трансляции',
-      uk: 'Тиждень 3 · Вихідні трансляції',
-      en: 'Week 3 · Weekend Drops',
-    },
-    description: {
-      ru: 'Предпраздничный уикенд — половина всех трансляционных жетонов кампании (60 из 120).',
-      uk: 'Передсвятковий вікенд — половина всіх трансляційних жетонів кампанії (60 зі 120).',
-      en: 'Pre-holiday weekend wave — reaches the halfway mark of 60 out of 120 stream tokens.',
-    },
-    startIso: '2026-12-18T09:00:00Z',
-    endIso: '2026-12-21T09:00:00Z',
-    milestones: makeStandardMilestones('w3-we'),
-    streamUrl: TWITCH_WOT_DIRECTORY_URL,
-  },
-  {
-    id: 'w4-weekday',
-    week: 4,
-    kind: 'weekday',
-    title: {
-      ru: 'Неделя 4 · Будние трансляции',
-      uk: 'Тиждень 4 · Будні трансляції',
-      en: 'Week 4 · Weekday Drops',
-    },
-    description: {
-      ru: 'Рождественская неделя трансляций на официальных и партнёрских каналах World of Tanks.',
-      uk: 'Різдвяний тиждень трансляцій на офіційних та партнерських каналах World of Tanks.',
-      en: 'Holiday week weekday drops across official and community World of Tanks broadcasts.',
-    },
-    startIso: '2026-12-21T09:00:00Z',
-    endIso: '2026-12-25T09:00:00Z',
-    milestones: makeStandardMilestones('w4-wd'),
-    streamUrl: TWITCH_WOT_DIRECTORY_URL,
-  },
-  {
-    id: 'w4-weekend',
-    week: 4,
-    kind: 'weekend',
-    title: {
-      ru: 'Неделя 4 · Праздничный уикенд',
-      uk: 'Тиждень 4 · Святковий вікенд',
-      en: 'Week 4 · Holiday Weekend Drops',
-    },
-    description: {
-      ru: 'Праздничный этап конца декабря — достаточная база для покупки премиум-техники VIII уровня.',
-      uk: 'Святковий етап кінця грудня — достатня база для отримання преміум-техніки VIII рівня.',
-      en: 'Festive late-December wave — collecting consistently up to here unlocks top Tier VIII bundles.',
-    },
-    startIso: '2026-12-25T09:00:00Z',
-    endIso: '2026-12-28T09:00:00Z',
-    milestones: makeStandardMilestones('w4-we'),
-    streamUrl: TWITCH_WOT_DIRECTORY_URL,
-  },
-  {
-    id: 'w5-weekday',
-    week: 5,
-    kind: 'weekday',
-    title: {
-      ru: 'Неделя 5 · Новогодние будни',
-      uk: 'Тиждень 5 · Новорічні будні',
-      en: 'Week 5 · New Year Weekday Drops',
-    },
-    description: {
-      ru: 'Новогодняя серия трансляций. Не забудьте параллельно выполнить особую боевую задачу на +5 жетонов.',
-      uk: 'Новорічна серія трансляцій. Не забудьте паралельно виконати особливе бойове завдання на +5 жетонів.',
-      en: 'New Year weekday series. Runs alongside the special in-game catch-up mission for +5 bonus tokens.',
-    },
-    startIso: '2026-12-28T09:00:00Z',
-    endIso: '2027-01-01T09:00:00Z',
-    milestones: makeStandardMilestones('w5-wd'),
-    streamUrl: TWITCH_WOT_DIRECTORY_URL,
-  },
-  {
-    id: 'w5-catchup-mission',
-    week: 5,
-    kind: 'mission',
-    title: {
-      ru: 'Бонусная боевая задача · +5 жетонов',
-      uk: 'Бонусне бойове завдання · +5 жетонів',
-      en: 'Catch-Up Combat Mission · +5 Tokens',
-    },
-    description: {
-      ru: 'Специальная внутриигровая задача (28 дек – 4 янв), дающая 5 дополнительных праздничных жетонов напрямую в Ангар.',
-      uk: 'Спеціальне внутрішньоігрове завдання (28 груд – 4 січ), що додає 5 святкових жетонів напряму в Ангар.',
-      en: 'Special in-game battle mission (Dec 28 – Jan 4) awarding 5 extra Festive Tokens directly to your Garage.',
-    },
-    startIso: '2026-12-28T09:00:00Z',
-    endIso: '2027-01-04T09:00:00Z',
-    milestones: [
-      {
-        id: 'w5-mission-m1',
-        watchMinutes: 0,
-        tokens: 5,
-        bonusItem: {
-          ru: 'Внутриигровая боевая задача в Ангаре',
-          uk: 'Внутрішньоігрове бойове завдання в Ангарі',
-          en: 'In-game combat mission completion',
-        },
-      },
-    ],
-    streamUrl: OFFICIAL_NEWS_URL,
-  },
-  {
-    id: 'w5-weekend',
-    week: 5,
-    kind: 'weekend',
-    title: {
-      ru: 'Неделя 5 · Новогодние выходные',
-      uk: 'Тиждень 5 · Новорічні вихідні',
-      en: 'Week 5 · New Year Weekend Drops',
-    },
-    description: {
-      ru: 'Первые выходные 2027 года — ещё 10 жетонов на ваш счёт перед финальной неделей.',
-      uk: 'Перші вихідні 2027 року — ще 10 жетонів на ваш рахунок перед фінальним тижнем.',
-      en: 'First weekend of 2027 — claim 10 more tokens heading into the final broadcast week.',
-    },
-    startIso: '2027-01-01T09:00:00Z',
-    endIso: '2027-01-04T09:00:00Z',
-    milestones: makeStandardMilestones('w5-we'),
-    streamUrl: TWITCH_WOT_DIRECTORY_URL,
-  },
-  {
-    id: 'w6-weekday',
-    week: 6,
-    kind: 'weekday',
-    title: {
-      ru: 'Неделя 6 · Финальные будни',
-      uk: 'Тиждень 6 · Фінальні будні',
-      en: 'Week 6 · Final Weekday Drops',
-    },
-    description: {
-      ru: 'Предпоследний период получения жетонов через Twitch Drops. Проверьте список желаемых наград.',
-      uk: 'Передостанній період отримання жетонів через Twitch Drops. Перевірте список бажаних нагород.',
-      en: 'Penultimate Twitch Drops collection window. Review your wishlist budget before the finale.',
-    },
-    startIso: '2027-01-04T09:00:00Z',
-    endIso: '2027-01-08T09:00:00Z',
-    milestones: makeStandardMilestones('w6-wd'),
-    streamUrl: TWITCH_WOT_DIRECTORY_URL,
-  },
-  {
-    id: 'w6-weekend',
-    week: 6,
-    kind: 'weekend',
-    title: {
-      ru: 'Неделя 6 · Финальный уикенд Drops',
-      uk: 'Тиждень 6 · Фінальний вікенд Drops',
-      en: 'Week 6 · Final Weekend Drops',
-    },
-    description: {
-      ru: 'Заключительный шанс заработать 10 жетонов! Магазин останется открыт до 18 января 09:00 UTC.',
-      uk: 'Заключний шанс заробити 10 жетонів! Магазин залишиться відкритим до 18 січня 09:00 UTC.',
-      en: 'Last chance to earn 10 Twitch Drops tokens! The in-game store remains open until Jan 18, 09:00 UTC.',
-    },
-    startIso: '2027-01-08T09:00:00Z',
-    endIso: '2027-01-11T09:00:00Z',
-    milestones: makeStandardMilestones('w6-we'),
-    streamUrl: TWITCH_WOT_DIRECTORY_URL,
-  },
+// Official campaigns #1–#16 (times in UTC; 16:00Z = 18:00 UTC+2).
+const CAMPAIGNS: CampaignSpec[] = [
+  { start: '2026-11-30T16:00:00Z', end: '2026-12-02T16:00:00Z', tokens: 5 },
+  { start: '2026-12-02T16:00:00Z', end: '2026-12-04T16:00:00Z', tokens: 5 },
+  { start: '2026-12-04T16:00:00Z', end: '2026-12-07T16:00:00Z', tokens: 10 },
+  { start: '2026-12-07T16:00:00Z', end: '2026-12-09T16:00:00Z', tokens: 5 },
+  { start: '2026-12-09T16:00:00Z', end: '2026-12-11T16:00:00Z', tokens: 5 },
+  { start: '2026-12-11T16:00:00Z', end: '2026-12-14T16:00:00Z', tokens: 10 },
+  { start: '2026-12-14T16:00:00Z', end: '2026-12-16T16:00:00Z', tokens: 5 },
+  { start: '2026-12-16T16:00:00Z', end: '2026-12-18T16:00:00Z', tokens: 5 },
+  { start: '2026-12-18T16:00:00Z', end: '2026-12-21T16:00:00Z', tokens: 10 },
+  { start: '2026-12-21T16:00:00Z', end: '2026-12-23T16:00:00Z', tokens: 5 },
+  { start: '2026-12-23T16:00:00Z', end: '2026-12-28T16:00:00Z', tokens: 5, bonusTokens: 10 },
+  { start: '2026-12-28T16:00:00Z', end: '2026-12-30T16:00:00Z', tokens: 5 },
+  { start: '2026-12-30T16:00:00Z', end: '2027-01-04T16:00:00Z', tokens: 5, bonusTokens: 10 },
+  { start: '2027-01-04T16:00:00Z', end: '2027-01-06T16:00:00Z', tokens: 5 },
+  { start: '2027-01-06T16:00:00Z', end: '2027-01-08T16:00:00Z', tokens: 5 },
+  { start: '2027-01-08T16:00:00Z', end: '2027-01-11T16:00:00Z', tokens: 10 },
 ];
 
+function tokensText(count: number): LocalizedText {
+  return {
+    ru: `${count} праздничных жетонов`,
+    uk: `${count} святкових жетонів`,
+    en: `${count} Festive Tokens`,
+  };
+}
+
+function buildCampaign(spec: CampaignSpec, index: number): DropPeriod {
+  const number = index + 1;
+  const id = `fts-${number}`;
+  const directive = DIRECTIVES[DIRECTIVE_CYCLE[index % DIRECTIVE_CYCLE.length]];
+
+  const milestones: DropMilestone[] = [
+    {
+      id: `${id}-180`,
+      watchMinutes: 180,
+      tokens: spec.tokens,
+      item: tokensText(spec.tokens),
+      icon: ASSETS.festiveToken,
+    },
+    {
+      id: `${id}-240`,
+      watchMinutes: 240,
+      tokens: 0,
+      item: directive.item,
+      icon: directive.icon,
+    },
+  ];
+
+  if (spec.bonusTokens) {
+    milestones.push({
+      id: `${id}-360`,
+      watchMinutes: 360,
+      tokens: spec.bonusTokens,
+      item: tokensText(spec.bonusTokens),
+      icon: ASSETS.festiveToken,
+      isBonus: true,
+    });
+  }
+
+  return {
+    id,
+    number,
+    kind: 'campaign',
+    title: {
+      ru: `Праздничный магазин жетонов №${number}`,
+      uk: `Святковий Магазин жетонів № ${number}`,
+      en: `Festive Token Store #${number}`,
+    },
+    description: spec.bonusTokens
+      ? {
+          ru: 'Продлённая кампания: дополнительный Drop с 10 жетонами за 360 минут просмотра.',
+          uk: 'Подовжена кампанія: додатковий Drop із 10 жетонами за 360 хвилин перегляду.',
+          en: 'Extended campaign: an additional Drop with 10 tokens after 360 minutes.',
+        }
+      : {
+          ru: 'Смотрите любые трансляции World of Tanks с подключёнными Drops.',
+          uk: 'Дивіться будь-яку трансляцію World of Tanks з активними Drops.',
+          en: 'Watch any Drops-enabled World of Tanks stream.',
+        },
+    startIso: spec.start,
+    endIso: spec.end,
+    milestones,
+    streamUrl: TWITCH_WOT_DIRECTORY_URL,
+  };
+}
+
+export const MISSION_PERIOD: DropPeriod = {
+  id: 'fts-mission',
+  kind: 'mission',
+  title: {
+    ru: 'Боевая задача Праздничного магазина жетонов',
+    uk: 'Завдання святкового Магазину жетонів',
+    en: 'Festive Token Store Mission',
+  },
+  description: {
+    ru: 'Не хватает на следующую награду? Выходите в бой на праздниках и заработайте ещё пять праздничных жетонов за выполнение этой дополнительной задачи.',
+    uk: 'Трохи не вистачає на наступну нагороду? Вирушайте в бій на свята й здобувайте ще п\'ять святкових жетонів за це додаткове завдання.',
+    en: 'A little short of your next reward? Head into battle during the holiday break and earn five more Festive Tokens with this extra mission.',
+  },
+  startIso: '2026-12-28T09:00:00Z',
+  endIso: '2027-01-04T09:00:00Z',
+  milestones: [
+    {
+      id: 'fts-mission-m1',
+      watchMinutes: 0,
+      tokens: 5,
+      item: tokensText(5),
+      icon: ASSETS.festiveToken,
+    },
+  ],
+  streamUrl: OFFICIAL_NEWS_URL,
+};
+
+export const DEFAULT_PERIODS: DropPeriod[] = [...CAMPAIGNS.map(buildCampaign), MISSION_PERIOD];
+
+const VEHICLE_RESTRICTION: LocalizedText = {
+  ru: 'Один раз на аккаунт. Нельзя получить, если машина уже есть на аккаунте; компенсация не предусмотрена.',
+  uk: 'Один раз на акаунт. Не можна отримати, якщо ви вже маєте цю машину — компенсація не надається.',
+  en: 'Once per account. Cannot be redeemed if the vehicle is already owned; no compensation is available.',
+};
+
+const ONCE_PER_ACCOUNT: LocalizedText = {
+  ru: 'Один раз на аккаунт.',
+  uk: 'Один раз на акаунт.',
+  en: 'Once per account.',
+};
+
+const NO_RESTRICTIONS: LocalizedText = {
+  ru: 'Без ограничений.',
+  uk: 'Без обмежень.',
+  en: 'No restrictions.',
+};
+
+// Rewards table from the official "Подробности / Details" popup.
 export const STORE_REWARDS: StoreReward[] = [
   {
-    id: 'tier8-holiday-bundle',
+    id: 'cs-52-c',
     category: 'vehicles',
-    name: {
-      ru: 'Премиум-танк VIII ур. + 2D-стиль',
-      uk: 'Преміум-танк VIII рів. + 2D-стиль',
-      en: 'Tier VIII Holiday Premium Bundle',
-    },
+    tier: 'VIII',
+    name: { ru: 'CS-52 C', uk: 'CS-52 C', en: 'CS-52 C' },
     subtitle: {
-      ru: 'Техника прошлых Новогодних наступлений · Слот в Ангаре',
-      uk: 'Техніка минулих Святкових наступів · Слот в Ангарі',
-      en: 'Past Holiday Ops Vehicle · Matching 2D Style & Slot',
+      ru: 'Премиум машина · VIII уровень · Польша',
+      uk: 'Преміум машина · VIII рівень · Польща',
+      en: 'Premium vehicle · Tier VIII · Poland',
     },
-    description: {
-      ru: 'Главная награда магазина «Поставки из тыла»: премиум-машина VIII уровня в комплекте с тематическим 2D-стилем и экипажем.',
-      uk: 'Головна нагорода магазину «Постачання з тилу»: преміум-машина VIII рівня в комплекті з тематичним 2D-стилем та екіпажем.',
-      en: 'Flagship Supplies from the Rear reward: Tier VIII Premium vehicle bundled with its signature Holiday Ops 2D style and Garage slot.',
-    },
-    cost: 75,
+    restrictions: VEHICLE_RESTRICTION,
+    cost: 80,
     maxPurchases: 1,
-    image: ASSETS.premiumTank,
+    image: `${CDN}360x270_premium_vehicle_cs-52_c.png`,
     highlight: true,
   },
   {
-    id: 'nightfrost-2d-style',
+    id: 'object-kust',
+    category: 'vehicles',
+    tier: 'VIII',
+    name: { ru: 'Объект «Куст»', uk: 'Об’єкт «Кущ»', en: 'Object Kust' },
+    subtitle: {
+      ru: 'Премиум машина · VIII уровень · СССР',
+      uk: 'Преміум машина · VIII рівень · СРСР',
+      en: 'Premium vehicle · Tier VIII · U.S.S.R.',
+    },
+    restrictions: VEHICLE_RESTRICTION,
+    cost: 80,
+    maxPurchases: 1,
+    image: `${CDN}360x270_premium_vehicle_object_kust.png`,
+    highlight: true,
+  },
+  {
+    id: 'gsor-the-tank',
+    category: 'vehicles',
+    tier: 'IX',
+    name: {
+      ru: 'GSOR the TANK + 2D-стиль «Праздничное настроение»',
+      uk: 'GSOR the TANK + 2D-стиль «Святковий настрій»',
+      en: 'GSOR the TANK + "Festive Cheer" 2D style',
+    },
+    subtitle: {
+      ru: 'Наградная машина · IX уровень · Великобритания',
+      uk: 'Нагородна техніка · IX рівень · Велика Британія',
+      en: 'Reward vehicle · Tier IX · U.K.',
+    },
+    restrictions: VEHICLE_RESTRICTION,
+    cost: 70,
+    maxPurchases: 1,
+    image: `${CDN}360x270_reward_vehicle_gsor_the_tank_+_2d_style_festive_cheer.png`,
+  },
+  {
+    id: 'patton-the-tank',
+    category: 'vehicles',
+    tier: 'IX',
+    name: {
+      ru: 'Patton the Tank + 2D-стиль «Рождественский подарок»',
+      uk: 'Patton the Tank + 2D-стиль «Вриваймося в Різдво»',
+      en: 'Patton the Tank + "Roll Into Christmas" 2D style',
+    },
+    subtitle: {
+      ru: 'Наградная машина · IX уровень · США',
+      uk: 'Нагородна техніка · IX рівень · США',
+      en: 'Reward vehicle · Tier IX · U.S.A.',
+    },
+    restrictions: VEHICLE_RESTRICTION,
+    cost: 70,
+    maxPurchases: 1,
+    image: `${CDN}360x270_reward_vehicle_patton_the_tank_+_2d_style_roll_into_christmas.png`,
+  },
+  {
+    id: 'nightfrost-searchlight',
     category: 'styles',
     name: {
-      ru: '2D-стиль «Ночной иней» (Nightfrost)',
-      uk: '2D-стиль «Нічний іній» (Nightfrost)',
-      en: '«Nightfrost» 2D Style',
+      ru: '2D-стиль «Ночной мороз» + 3D-объект «Передвижной прожектор»',
+      uk: '2D-стиль «Нічний мороз» + 3D-обвіс «Переносний прожектор»',
+      en: '"Nightfrost" 2D style + "Mobile Searchlight" 3D attachment',
     },
     subtitle: {
-      ru: 'Новый эксклюзив Зимы 2026 · Для любой техники',
-      uk: 'Новий ексклюзив Зими 2026 · Для будь-якої техніки',
-      en: 'New Winter 2026 Exclusive · All-Vehicle Style',
+      ru: '2D-стиль + 3D-объект',
+      uk: '2D-стиль + 3D-обвіс',
+      en: '2D style + 3D attachment',
     },
-    description: {
-      ru: 'Новый всесезонный зимний камуфляж с кристаллическими ледяными узорами и глубоким тёмно-синим металликом.',
-      uk: 'Новий всесезонний зимовий камуфляж із кристалічними крижаними візерунками та глибоким темно-синім металіком.',
-      en: 'Brand-new crystalline frost 2D camouflage featuring dark midnight armor plating and glacial cyan rime geometry.',
-    },
-    cost: 25,
-    maxPurchases: 1,
-    image: ASSETS.nightfrostStyle,
-    highlight: true,
-  },
-  {
-    id: 'holiday-havoc-commander',
-    category: 'commanders',
-    name: {
-      ru: 'Командир Holiday Havoc',
-      uk: 'Командир Holiday Havoc',
-      en: 'Holiday Havoc Commander',
-    },
-    subtitle: {
-      ru: 'Нулевой навык «Боевое братство» + опыт на 2 навыка',
-      uk: 'Нульова навичка «Бойове братерство» + досвід на 2 навички',
-      en: 'Zero-Perk Brothers in Arms + 2 Skill XP',
-    },
-    description: {
-      ru: 'Особый событийный командир с уникальной озвучкой и достаточным опытом для мгновенного изучения дополнительных навыков.',
-      uk: 'Особливий подієвий командир з унікальним озвученням та досвідом для миттєвого вивчення додаткових навичок.',
-      en: 'Special event commander featuring custom voiceover and enough crew XP to train two additional skills right away.',
-    },
+    restrictions: ONCE_PER_ACCOUNT,
     cost: 30,
     maxPurchases: 1,
-    image: ASSETS.winterCommander,
+    image: `${CDN}360x270_2d_style_nightfrost_+_3d_attachment_mobile_searchlight_1v.png`,
     highlight: true,
   },
   {
-    id: 'tier7-reward-vehicle',
-    category: 'vehicles',
-    name: {
-      ru: 'Наградная машина VII ур. + Стиль',
-      uk: 'Нагородна машина VII рів. + Стиль',
-      en: 'Tier VII Festive Reward Vehicle',
-    },
-    subtitle: {
-      ru: 'Коллекционный набор прошлых сезонов',
-      uk: 'Колекційний набір минулих сезонів',
-      en: 'Classic Holiday Ops Collector Bundle',
-    },
-    description: {
-      ru: 'Наградной танк VII уровня с сезонным внешним видом и слотом в Ангаре — отличный выбор, если уже накоплено 55 жетонов.',
-      uk: 'Нагородний танк VII рівня із сезонним зовнішнім виглядом та слотом в Ангарі — чудовий вибір за 55 жетонів.',
-      en: 'Tier VII festive vehicle paired with its matching seasonal style and Garage slot.',
-    },
-    cost: 55,
-    maxPurchases: 1,
-    image: ASSETS.premiumTank,
-  },
-  {
-    id: 'winter-vanguard-commander',
-    category: 'commanders',
-    name: {
-      ru: 'Командир «Зимний авангард»',
-      uk: 'Командир «Зимовий авангард»',
-      en: 'Winter Vanguard Commander',
-    },
-    subtitle: {
-      ru: 'Подходит для любой нации · «Боевое братство»',
-      uk: 'Підходить для будь-якої нації · «Бойове братерство»',
-      en: 'Recruitable for Any Nation · Brothers in Arms',
-    },
-    description: {
-      ru: 'Универсальный командир для переобучения на любую технику без ограничений по нации.',
-      uk: 'Універсальний командир для перенавчання на будь-яку техніку без обмежень за нацією.',
-      en: 'Recruitable universal commander ready to lead any nation with pre-trained Brothers in Arms.',
-    },
-    cost: 25,
-    maxPurchases: 1,
-    image: ASSETS.winterCommander,
-  },
-  {
-    id: 'classic-holiday-style',
+    id: 'panettone-gingerbread',
     category: 'styles',
     name: {
-      ru: 'Набор 2D-стилей прошлых лет',
-      uk: 'Набір 2D-стилів минулих років',
-      en: 'Past Holiday Ops 2D Style Pack',
+      ru: '2D-стиль «Десертный десант» + 3D-объект «Пряничный отряд»',
+      uk: '2D-стиль «Парад панетоне» + 3D-обвіс «Пряниковий екіпаж»',
+      en: '"Panettone Parade" 2D style + "Gingerbread Crew" 3D attachment',
     },
     subtitle: {
-      ru: 'Сезонная кастомизация · До 2 покупок',
-      uk: 'Сезонна кастомізація · До 2 покупок',
-      en: 'Seasonal Customization · Limit 2',
+      ru: '2D-стиль + 3D-объект',
+      uk: '2D-стиль + 3D-обвіс',
+      en: '2D style + 3D attachment',
     },
-    description: {
-      ru: 'Подборка редких зимних 2D-стилей из предыдущих выпусков «Новогоднего наступления».',
-      uk: 'Добірка рідкісних зимових 2D-стилів із попередніх випусків «Святкового наступу».',
-      en: 'Curated winter 2D style from previous Holiday Ops collections.',
-    },
-    cost: 15,
-    maxPurchases: 2,
-    image: ASSETS.nightfrostStyle,
+    restrictions: ONCE_PER_ACCOUNT,
+    cost: 30,
+    maxPurchases: 1,
+    image: `${CDN}360x270_2d_style_panettone_parade_+_3d_attachment_gingerbread_crew_1v.png`,
   },
   {
-    id: 'wot-premium-3days',
-    category: 'supplies',
-    name: {
-      ru: '3 дня Танкового премиум аккаунта',
-      uk: '3 дні Танкового преміум акаунта',
-      en: '3 Days of WoT Premium Account',
-    },
-    subtitle: {
-      ru: '+50% к опыту и кредитам · До 2 покупок',
-      uk: '+50% до досвіду і кредитів · До 2 покупок',
-      en: '+50% Credits & Battle XP · Limit 2',
-    },
-    description: {
-      ru: 'Ускорьте фарм серебра и прокачку ветки во время праздничных бонусов Holiday Ops.',
-      uk: 'Прискорте фарм срібла та прокачування гілки під час святкових бонусів Holiday Ops.',
-      en: 'Boost credits, battle XP, and manageable bonus multipliers during Holiday Ops.',
-    },
-    cost: 15,
-    maxPurchases: 2,
-    image: ASSETS.supplyCrate,
+    id: 'fireworks-style',
+    category: 'styles',
+    name: { ru: '2D-стиль «Фейерверк»', uk: '2D-стиль «Феєрверки»', en: '2D style: "Fireworks"' },
+    subtitle: { ru: '2D-стиль', uk: '2D-стиль', en: '2D style' },
+    restrictions: NO_RESTRICTIONS,
+    cost: 20,
+    maxPurchases: null,
+    image: `${CDN}360x270_2d_style_fireworks_(id__31014).png`,
   },
   {
-    id: 'directives-crew-bundle',
-    category: 'supplies',
+    id: 'red-hat-battalion-style',
+    category: 'styles',
     name: {
-      ru: 'Набор инструкций и учебник экипажа',
-      uk: 'Набір інструкцій та підручник екіпажу',
-      en: 'Directives & Training Guide Bundle',
+      ru: '2D-стиль «Батальон "Красный колпак"»',
+      uk: '2D-стиль «Батальйон "Червоний ковпак"»',
+      en: '2D style: "Red Hat Battalion"',
+    },
+    subtitle: { ru: '2D-стиль', uk: '2D-стиль', en: '2D style' },
+    restrictions: NO_RESTRICTIONS,
+    cost: 20,
+    maxPurchases: null,
+    image: `${CDN}360x270_2d_style_red_hat_battalion_(id__450).png`,
+  },
+  {
+    id: 'santa-krampowski-commanders',
+    category: 'commanders',
+    name: {
+      ru: 'Командиры: Санта-Клаус + Чарльз Крамповски',
+      uk: 'Командири: Санта Клаус + Чарльз Крамповські',
+      en: 'Commanders: Santa Claus + Charles Krampowski',
     },
     subtitle: {
-      ru: 'Предбоевые инструкции + 100 000 опыта экипажу',
-      uk: 'Передбойові інструкції + 100 000 досвіду екіпажу',
-      en: 'Pre-Battle Directives + 100,000 Crew XP',
+      ru: '1 Санта-Клаус + 1 Чарльз Крамповски',
+      uk: '1 Санта Клаус + 1 Чарльз Крамповські',
+      en: '1 Santa Claus + 1 Charles Krampowski',
     },
-    description: {
-      ru: 'Полезный комплект для усиления экипажа и расхода остаточных жетонов.',
-      uk: 'Корисний комплект для посилення екіпажу та витрати залишкових жетонів.',
-      en: 'High-value combat directives paired with a universal crew training manual.',
-    },
+    restrictions: ONCE_PER_ACCOUNT,
     cost: 10,
-    maxPurchases: 3,
-    image: ASSETS.supplyCrate,
+    maxPurchases: 1,
+    image: `${CDN}360x270_commander_santa_claus_+_commander_charles_krampowski.png`,
   },
   {
-    id: 'winter-reserves-crate',
+    id: 'wot-premium-1day',
     category: 'supplies',
     name: {
-      ru: 'Зимний контейнер резервов',
-      uk: 'Зимовий контейнер резервів',
-      en: 'Winter Personal Reserves Crate',
+      ru: '1 день Танкового премиум аккаунта',
+      uk: '1 день Танкового преміум акаунту',
+      en: '1 day of WoT Premium Account',
+    },
+    subtitle: { ru: 'Премиум аккаунт', uk: 'Преміум акаунт', en: 'Premium Account' },
+    restrictions: ONCE_PER_ACCOUNT,
+    cost: 10,
+    maxPurchases: 1,
+    image: `${CDN}wafentrager_26_wot_premium_account_day.png`,
+  },
+  {
+    id: 'personal-reserves',
+    category: 'supplies',
+    name: {
+      ru: 'Личные резервы: 2× +100% к боевому опыту и 2× +300% к свободному опыту и опыту экипажа',
+      uk: 'Особисті резерви: 2× +100% до бойового досвіду та 2× +300% до вільного досвіду й досвіду екіпажу',
+      en: 'Personal Reserves: 2× +100% Combat XP and 2× +300% Free and Crew XP',
     },
     subtitle: {
-      ru: '5× личных резервов + снаряжение · До 6 покупок',
-      uk: '5× особистих резервів + спорядження · До 6 покупок',
-      en: '5× Personal Reserves + Consumables · Limit 6',
+      ru: 'На 1 ч · срок действия 7 дней',
+      uk: 'На 1 год · закінчуються через 7 днів',
+      en: '1 h each · expire after 7 days',
     },
-    description: {
-      ru: 'Идеальный способ потратить последние 5–10 жетонов перед закрытием магазина 18 января.',
-      uk: 'Ідеальний спосіб витратити останні 5–10 жетонів перед закриттям магазину 18 січня.',
-      en: 'Best way to spend remaining tokens before the Festive Token Store closes on January 18.',
+    restrictions: {
+      ru: 'Три раза на аккаунт. Резервы можно использовать только в течение 7 дней после получения.',
+      uk: 'Тричі на акаунт. Термін дії резервів закінчиться через 7 днів після отримання.',
+      en: 'Three times per account. Reserves expire 7 days after receipt.',
     },
     cost: 5,
-    maxPurchases: 6,
-    image: ASSETS.supplyCrate,
+    maxPurchases: 3,
+    image: `${CDN}booster_standard_xp_expirable_450x450.png`,
+  },
+  {
+    id: 'consumables-pack',
+    category: 'supplies',
+    name: {
+      ru: 'Снаряжение: 5 Больших ремкомплектов, 5 Больших аптечек, 5 Автоматических огнетушителей',
+      uk: 'Спорядження: 5 великих ремкомплектів, 5 великих аптечок, 5 автоматичних вогнегасників',
+      en: 'Consumables: 5 Large Repair Kits, 5 Large First Aid Kits, 5 Automatic Fire Extinguishers',
+    },
+    subtitle: { ru: 'Снаряжение', uk: 'Спорядження', en: 'Consumables' },
+    restrictions: {
+      ru: 'Пять раз на аккаунт.',
+      uk: 'П\'ять разів на акаунт.',
+      en: 'Five times per account.',
+    },
+    cost: 5,
+    maxPurchases: 5,
+    image: `${CDN}tmb/largerepairkit_25x.png`,
   },
 ];
 
 export function getPeriodMaxTokens(period: DropPeriod): number {
   return period.milestones.reduce((sum, m) => sum + m.tokens, 0);
+}
+
+export function isRewardLimitReached(reward: StoreReward, bought: number): boolean {
+  return reward.maxPurchases !== null && bought >= reward.maxPurchases;
 }

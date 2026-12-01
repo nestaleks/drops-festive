@@ -11,6 +11,7 @@ import {
   DEFAULT_PERIODS,
   EVENT_STORE_CLOSE_ISO,
   getPeriodMaxTokens,
+  isRewardLimitReached,
   OFFICIAL_NEWS_URL,
   STORE_REWARDS,
 } from './data/campaignData';
@@ -33,12 +34,15 @@ import {
   UserProfile,
 } from './types';
 
-const STORAGE_KEY = 'wot_festive_token_store_winter_2026_v1';
+// v2: schedule and rewards were replaced with the official data, so v1 progress
+// (fictional milestone/reward ids) is discarded; only settings are carried over.
+const STORAGE_KEY = 'wot_festive_token_store_winter_2026_v2';
+const LEGACY_STORAGE_KEY = 'wot_festive_token_store_winter_2026_v1';
 
 const DEFAULT_STATE: PersistedTrackerState = {
   claimedMilestoneIds: [],
   redeemedRewards: {},
-  wishlistRewardIds: ['tier8-holiday-bundle', 'nightfrost-2d-style'],
+  wishlistRewardIds: [],
   customPeriods: [],
   notifications: {
     enabled: true,
@@ -63,7 +67,20 @@ function loadInitialState(): PersistedTrackerState {
   if (typeof window === 'undefined') return DEFAULT_STATE;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_STATE;
+    if (!raw) {
+      const legacyRaw = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (!legacyRaw) return DEFAULT_STATE;
+      const legacy = JSON.parse(legacyRaw) as Partial<PersistedTrackerState>;
+      return {
+        ...DEFAULT_STATE,
+        notifications: {
+          ...DEFAULT_STATE.notifications,
+          ...(legacy.notifications || {}),
+          mutedPeriodIds: [],
+        },
+        profile: { ...DEFAULT_STATE.profile, ...(legacy.profile || {}) },
+      };
+    }
     const parsed = JSON.parse(raw) as Partial<PersistedTrackerState>;
     return {
       ...DEFAULT_STATE,
@@ -183,9 +200,14 @@ export default function App() {
           const key = `${period.id}::lead-${leadMin}`;
           if (fired.has(key)) return;
 
-          // Fire if within a 5-minute window after the exact trigger moment, and before period ends
+          // Start alerts fire whenever the app is open during the period; lead-time alerts
+          // only within a 5-minute window after their trigger moment.
           const diff = current - triggerAt;
-          if (diff >= 0 && diff <= 5 * 60 * 1000 && current < endMs) {
+          const due =
+            leadMin === 0
+              ? diff >= 0 && current < endMs
+              : diff >= 0 && diff <= 5 * 60 * 1000 && current < startMs;
+          if (due) {
             newlyFiredKeys.push(key);
             const title =
               leadMin === 0
@@ -258,7 +280,11 @@ export default function App() {
 
     allPeriods.forEach((period) => {
       const status = getPeriodStatus(period, nowMs);
-      if (status === 'live' && !activePeriod) activePeriod = period;
+      // Drops campaigns take precedence over the overlapping mission for the hero countdown.
+      const isCampaign = period.kind === 'campaign';
+      if (status === 'live' && (!activePeriod || (isCampaign && activePeriod.kind !== 'campaign'))) {
+        activePeriod = period;
+      }
       if (status === 'upcoming' && !nextPeriod) nextPeriod = period;
 
       const periodMax = getPeriodMaxTokens(period);
@@ -290,7 +316,7 @@ export default function App() {
     const wishlistTotalCost = STORE_REWARDS.reduce((sum, reward) => {
       if (!wishlistSet.has(reward.id)) return sum;
       const bought = state.redeemedRewards[reward.id] || 0;
-      return bought >= reward.maxPurchases ? sum : sum + reward.cost;
+      return isRewardLimitReached(reward, bought) ? sum : sum + reward.cost;
     }, 0);
 
     return {
@@ -383,7 +409,7 @@ export default function App() {
     if (!reward) return;
     setState((prev) => {
       const currentCount = prev.redeemedRewards[rewardId] || 0;
-      if (currentCount >= reward.maxPurchases) return prev;
+      if (isRewardLimitReached(reward, currentCount)) return prev;
       return {
         ...prev,
         redeemedRewards: {
@@ -635,6 +661,7 @@ export default function App() {
             t={t}
             lang={lang}
             availableTokens={metrics.availableTokens}
+            remainingEarnableTokens={metrics.remainingEarnable}
             redeemedRewards={state.redeemedRewards}
             wishlistRewardIds={state.wishlistRewardIds}
             onToggleWishlist={handleToggleWishlist}
