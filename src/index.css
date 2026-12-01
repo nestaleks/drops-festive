@@ -64,6 +64,7 @@
 .fc-band {
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #fff2d5;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.6);
   transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease, filter 150ms ease;
 }
 
@@ -96,6 +97,40 @@
   border: 1.5px solid #f5c96a;
   box-shadow: 0 0 0 1px rgba(245, 201, 106, 0.35), 0 0 18px -2px rgba(245, 201, 106, 0.55);
   animation: fc-live-pulse 2.6s ease-in-out infinite;
+}
+
+/* Claimed period: festive gift-wrap texture replaces the green/gold fill. */
+.fc-band--claimed {
+  background-color: #3a1a1c;
+  background-image:
+    linear-gradient(rgba(12, 10, 8, 0.45), rgba(12, 10, 8, 0.6)),
+    url('./assets/images/texture_gifts.webp');
+  background-size: auto, 220px 220px;
+  background-repeat: no-repeat, repeat;
+  background-position: center, center;
+  border-color: rgba(252, 211, 77, 0.55);
+}
+
+/* Ended and not claimed: frozen "Glacier" texture (zoomed onto the icy hull, away from
+   the screenshot's grass and watermark). */
+.fc-band--missed {
+  background-color: #10233a;
+  background-image:
+    linear-gradient(rgba(6, 12, 22, 0.5), rgba(6, 12, 22, 0.62)),
+    url('./assets/images/texture_ice.webp');
+  background-size: auto, 300% auto;
+  background-repeat: no-repeat, no-repeat;
+  background-position: center, 80% 80%;
+  border-color: rgba(125, 211, 252, 0.4);
+  color: #d6ecff;
+}
+
+.fc-legend-swatch {
+  display: inline-block;
+  width: 1.25rem;
+  height: 0.75rem;
+  border-radius: 3px;
+  border: 1px solid;
 }
 
 .fc-band--bonus::after {

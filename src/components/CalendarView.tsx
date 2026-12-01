@@ -227,10 +227,12 @@ export function CalendarView({
             {t.calendar.legendLive}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-emerald-400 text-slate-950">
-              <Check className="h-2.5 w-2.5" strokeWidth={3} />
-            </span>
+            <span className="fc-legend-swatch fc-band--claimed" />
             {t.calendar.legendClaimed}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="fc-legend-swatch fc-band--missed" />
+            {t.calendar.legendMissed}
           </span>
         </div>
       </div>
@@ -275,7 +277,14 @@ export function CalendarView({
                   const progress = periodProgress(seg.period);
                   const tokens = getPeriodMaxTokens(seg.period);
                   const width = seg.right - seg.left;
-                  const tone = seg.index % 2 === 0 ? 'fc-band--green' : 'fc-band--gold';
+                  // Claimed → gift wrap, ended without claim → ice, otherwise alternating green/gold.
+                  const tone = progress.full
+                    ? 'fc-band--claimed'
+                    : status === 'ended'
+                    ? 'fc-band--missed'
+                    : seg.index % 2 === 0
+                    ? 'fc-band--green'
+                    : 'fc-band--gold';
                   const isBonus = seg.period.milestones.some((m) => m.isBonus);
                   return (
                     <button
@@ -285,8 +294,8 @@ export function CalendarView({
                       aria-haspopup="dialog"
                       title={`${seg.period.title[lang]} · ${tokens} ${t.calendar.tokensUnit}`}
                       className={`fc-band ${tone} ${status === 'live' ? 'fc-band--live' : ''} ${
-                        status === 'ended' && !progress.full ? 'opacity-55' : ''
-                      } ${isBonus ? 'fc-band--bonus' : ''} absolute inset-y-1 flex flex-col justify-center overflow-hidden rounded-[4px] px-1.5 text-left sm:px-2.5`}
+                        isBonus ? 'fc-band--bonus' : ''
+                      } absolute inset-y-1 flex flex-col justify-center overflow-hidden rounded-[4px] px-1.5 text-left sm:px-2.5`}
                       style={{
                         left: `calc(${(seg.left / 7) * 100}% + 2px)`,
                         width: `calc(${(width / 7) * 100}% - 4px)`,

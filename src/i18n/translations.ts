@@ -35,6 +35,7 @@ export interface Translations {
     clickHint: string;
     legendLive: string;
     legendClaimed: string;
+    legendMissed: string;
     weekTotal: string;
     campaignTotal: string;
     splitDaysHint: string;
@@ -238,6 +239,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       clickHint: 'Нажмите на период кампании, чтобы увидеть Drops, время просмотра и отметить полученное.',
       legendLive: 'Активная кампания',
       legendClaimed: 'Получено',
+      legendMissed: 'Пропущено',
       weekTotal: 'Итог за неделю',
       campaignTotal: 'Всего за кампанию',
       splitDaysHint:
@@ -447,6 +449,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       clickHint: 'Натисніть період кампанії, щоб побачити Drops, час перегляду та позначити отримане.',
       legendLive: 'Активна кампанія',
       legendClaimed: 'Отримано',
+      legendMissed: 'Пропущено',
       weekTotal: 'Тижневий підсумок',
       campaignTotal: 'Усього за цю кампанію',
       splitDaysHint:
@@ -656,6 +659,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       clickHint: 'Click a campaign period to see its Drops, required watch time, and to check off what you claimed.',
       legendLive: 'Live campaign',
       legendClaimed: 'Claimed',
+      legendMissed: 'Missed',
       weekTotal: 'Weekly total',
       campaignTotal: 'Total for this campaign',
       splitDaysHint:
